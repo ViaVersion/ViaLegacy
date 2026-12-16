@@ -25,6 +25,11 @@ dependencies {
     compileOnly "com.google.guava:guava:33.7.2-jre"
     compileOnly "io.netty:netty-handler:4.2.19.Final"
 
+    testImplementation "com.viaversion:viaversion-common:5.13.0"
+    testImplementation "com.google.guava:guava:33.7.2-jre"
+    testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
+
     api("com.seedfinding:mc_biome:1.171.1") {
         transitive = false
     }
@@ -40,4 +45,8 @@ dependencies {
     api("com.seedfinding:mc_core:1.210.0") {
         transitive = false
     }
+}
+
+test {
+    useJUnitPlatform()
 }
