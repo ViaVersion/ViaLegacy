@@ -54,6 +54,7 @@ import net.raphimc.vialegacy.ViaLegacy;
 import net.raphimc.vialegacy.api.protocol.StatelessTransitionProtocol;
 import net.raphimc.vialegacy.api.splitter.PreNettySplitter;
 import net.raphimc.vialegacy.api.util.GameProfileUtil;
+import net.raphimc.vialegacy.api.util.LegacyChatFilter;
 import net.raphimc.vialegacy.api.util.PacketUtil;
 import net.raphimc.vialegacy.protocol.release.r1_6_4tor1_7_2_5.packet.ClientboundPackets1_6_4;
 import net.raphimc.vialegacy.protocol.release.r1_6_4tor1_7_2_5.packet.ServerboundPackets1_6_4;
@@ -916,7 +917,10 @@ public class Protocolr1_6_4Tor1_7_2_5 extends StatelessTransitionProtocol<Client
         this.registerServerbound(ServerboundPackets1_7_2.CHAT, new PacketHandlers() {
             @Override
             public void register() {
-                map(Types.STRING, Types1_6_4.STRING); // message
+                handler(wrapper -> {
+                    final String message = wrapper.read(Types.STRING); // message
+                    wrapper.write(Types1_6_4.STRING, LegacyChatFilter.filterChat(message, wrapper.user().getProtocolInfo().serverProtocolVersion()));
+                });
             }
         });
         this.registerServerbound(ServerboundPackets1_7_2.INTERACT, new PacketHandlers() {
@@ -1014,10 +1018,10 @@ public class Protocolr1_6_4Tor1_7_2_5 extends StatelessTransitionProtocol<Client
             @Override
             public void register() {
                 map(Types1_7_6.BLOCK_POSITION_SHORT); // position
-                map(Types.STRING, Types1_6_4.STRING); // line 1
-                map(Types.STRING, Types1_6_4.STRING); // line 2
-                map(Types.STRING, Types1_6_4.STRING); // line 3
-                map(Types.STRING, Types1_6_4.STRING); // line 4
+                map(Types.STRING, Types1_6_4.STRING, LegacyChatFilter::filterFontSignLine); // line 1
+                map(Types.STRING, Types1_6_4.STRING, LegacyChatFilter::filterFontSignLine); // line 2
+                map(Types.STRING, Types1_6_4.STRING, LegacyChatFilter::filterFontSignLine); // line 3
+                map(Types.STRING, Types1_6_4.STRING, LegacyChatFilter::filterFontSignLine); // line 4
             }
         });
         this.registerServerbound(ServerboundPackets1_7_2.COMMAND_SUGGESTION, new PacketHandlers() {
