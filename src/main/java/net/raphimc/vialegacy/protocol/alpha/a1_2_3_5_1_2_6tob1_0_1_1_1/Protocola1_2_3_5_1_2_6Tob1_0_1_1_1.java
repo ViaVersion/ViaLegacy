@@ -106,6 +106,12 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
 
             wrapper.write(Types.BYTE, (byte) 0); // window id
             wrapper.write(Types1_4_2.NBTLESS_ITEM_ARRAY, copyItems(windowItems)); // items
+
+            if (inventoryTracker != null) {
+                wrapper.send(Protocola1_2_3_5_1_2_6Tob1_0_1_1_1.class);
+                wrapper.cancel();
+                inventoryTracker.updateCursorItem(); // 1.17.1+ clients reset the cursor item when receiving the container content
+            }
         });
         this.registerClientbound(ClientboundPacketsa1_2_6.SET_HEALTH, new PacketHandlers() {
             @Override
@@ -412,6 +418,7 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
         final AlphaInventoryTracker inventoryTracker = user.get(AlphaInventoryTracker.class);
         if (inventoryTracker != null) {
             inventoryTracker.setOpenContainerItems(copyItems(items));
+            inventoryTracker.updateCursorItem(); // 1.17.1+ clients reset the cursor item when receiving the container content
         }
     }
 

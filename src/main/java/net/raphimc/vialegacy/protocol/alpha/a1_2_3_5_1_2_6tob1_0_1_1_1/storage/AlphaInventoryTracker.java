@@ -437,7 +437,7 @@ public class AlphaInventoryTracker extends StoredObject {
         this.updateInventorySlot((byte) 0, slot >= 0 && slot < 9 ? (short) (slot + 36) : slot, this.getMainInventory()[slot]);
     }
 
-    private void updateCursorItem() {
+    public void updateCursorItem() {
         this.updateInventorySlot((byte) -1, (short) 0, this.cursorItem);
     }
 
