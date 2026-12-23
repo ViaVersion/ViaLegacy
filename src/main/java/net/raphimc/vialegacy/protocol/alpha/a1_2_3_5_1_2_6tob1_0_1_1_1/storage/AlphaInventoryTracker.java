@@ -146,10 +146,11 @@ public class AlphaInventoryTracker extends StoredObject {
                     System.arraycopy(this.getMainInventory(), 9, slots, 3, 36 - 9);
                 }
                 case InventoryStorage.CHEST_WID -> {
-                    slots = new Item[63];
-                    System.arraycopy(this.openContainerItems, 0, slots, 0, 3 * 9);
-                    System.arraycopy(this.getMainInventory(), 0, slots, 54, 9);
-                    System.arraycopy(this.getMainInventory(), 9, slots, 27, 36 - 9);
+                    final int chestSlots = this.openContainerItems.length;
+                    slots = new Item[chestSlots + 36];
+                    System.arraycopy(this.openContainerItems, 0, slots, 0, chestSlots);
+                    System.arraycopy(this.getMainInventory(), 0, slots, chestSlots + 27, 9);
+                    System.arraycopy(this.getMainInventory(), 9, slots, chestSlots, 36 - 9);
                 }
             }
 
@@ -226,9 +227,10 @@ public class AlphaInventoryTracker extends StoredObject {
                         System.arraycopy(slots, 3, this.getMainInventory(), 9, 36 - 9);
                     }
                     case InventoryStorage.CHEST_WID -> {
-                        System.arraycopy(slots, 0, this.openContainerItems, 0, 3 * 9);
-                        System.arraycopy(slots, 54, this.getMainInventory(), 0, 9);
-                        System.arraycopy(slots, 27, this.getMainInventory(), 9, 36 - 9);
+                        final int chestSlots = this.openContainerItems.length;
+                        System.arraycopy(slots, 0, this.openContainerItems, 0, chestSlots);
+                        System.arraycopy(slots, chestSlots + 27, this.getMainInventory(), 0, 9);
+                        System.arraycopy(slots, chestSlots, this.getMainInventory(), 9, 36 - 9);
                     }
                 }
                 this.updateInventory(windowId, slots);

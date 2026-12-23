@@ -45,8 +45,7 @@ public class NoOpAlphaInventoryProvider extends AlphaInventoryProvider {
 
     @Override
     public Item[] getContainerItems(final UserConnection user) {
-        final InventoryStorage inventoryStorage = user.get(InventoryStorage.class);
-        return inventoryStorage.getContainers().get(inventoryStorage.getOpenContainerPos());
+        return user.get(InventoryStorage.class).getOpenContainerItems();
     }
 
     @Override
