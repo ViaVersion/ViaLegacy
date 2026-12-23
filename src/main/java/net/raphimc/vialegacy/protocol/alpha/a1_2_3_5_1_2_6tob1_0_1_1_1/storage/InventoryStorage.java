@@ -21,8 +21,11 @@ import com.viaversion.viaversion.api.connection.StorableObject;
 import com.viaversion.viaversion.api.minecraft.BlockPosition;
 import com.viaversion.viaversion.api.minecraft.item.Item;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 
 public class InventoryStorage implements StorableObject {
@@ -31,6 +34,9 @@ public class InventoryStorage implements StorableObject {
     public static final byte FURNACE_WID = 44;
     public static final byte CHEST_WID = 55;
 
+    public static final int FURNACE_SLOTS = 3;
+    public static final int CHEST_SLOTS = 3 * 9;
+
     private Item handItem = null;
     private Item[] mainInventory = null;
     private Item[] craftingInventory = null;
@@ -38,7 +44,7 @@ public class InventoryStorage implements StorableObject {
 
     private final Map<BlockPosition, Item[]> containers = new HashMap<>();
 
-    private BlockPosition openContainerPos = null;
+    private List<BlockPosition> openContainerPositions = Collections.emptyList();
     private short selectedHotbarSlot = 0;
 
     public InventoryStorage() {
@@ -63,7 +69,7 @@ public class InventoryStorage implements StorableObject {
         this.mainInventory = new Item[37];
         this.craftingInventory = new Item[4];
         this.armorInventory = new Item[4];
-        this.openContainerPos = null;
+        this.openContainerPositions = Collections.emptyList();
     }
 
     public Item getHandItem() {
@@ -102,12 +108,34 @@ public class InventoryStorage implements StorableObject {
         return this.containers;
     }
 
-    public BlockPosition getOpenContainerPos() {
-        return this.openContainerPos;
+    /**
+     * @return the positions of the blocks which make up the open container (two for a double chest) in slot order
+     */
+    public List<BlockPosition> getOpenContainerPositions() {
+        return this.openContainerPositions;
     }
 
-    public void setOpenContainerPos(final BlockPosition openContainerPos) {
-        this.openContainerPos = openContainerPos;
+    public void setOpenContainerPositions(final List<BlockPosition> openContainerPositions) {
+        this.openContainerPositions = openContainerPositions;
+    }
+
+    /**
+     * @return the items of the open container or null if no container is open or its contents are not known
+     */
+    public Item[] getOpenContainerItems() {
+        if (this.openContainerPositions.isEmpty()) {
+            return null;
+        }
+
+        final List<Item> items = new ArrayList<>();
+        for (BlockPosition pos : this.openContainerPositions) {
+            final Item[] containerItems = this.containers.get(pos);
+            if (containerItems == null) {
+                return null;
+            }
+            Collections.addAll(items, containerItems);
+        }
+        return items.toArray(new Item[0]);
     }
 
     public short getSelectedHotbarSlot() {

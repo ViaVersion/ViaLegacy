@@ -21,6 +21,7 @@ import com.viaversion.nbt.tag.CompoundTag;
 import com.viaversion.nbt.tag.ListTag;
 import com.viaversion.viaversion.api.Via;
 import com.viaversion.viaversion.api.connection.UserConnection;
+import com.viaversion.viaversion.api.minecraft.BlockFace;
 import com.viaversion.viaversion.api.minecraft.BlockPosition;
 import com.viaversion.viaversion.api.minecraft.item.DataItem;
 import com.viaversion.viaversion.api.minecraft.item.Item;
@@ -56,10 +57,14 @@ import net.raphimc.vialegacy.protocol.release.r1_6_4tor1_7_2_5.storage.PlayerInf
 import net.raphimc.vialegacy.protocol.release.r1_7_6_10tor1_8.types.Types1_7_6;
 
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<ClientboundPacketsa1_2_6, ClientboundPacketsb1_1, ServerboundPacketsa1_2_6, ServerboundPacketsb1_1> {
+
+    private static final BlockFace[] CHEST_NEIGHBORS = {BlockFace.WEST, BlockFace.EAST, BlockFace.NORTH, BlockFace.SOUTH};
 
     public Protocola1_2_3_5_1_2_6Tob1_0_1_1_1() {
         super(ClientboundPacketsa1_2_6.class, ClientboundPacketsb1_1.class, ServerboundPacketsa1_2_6.class, ServerboundPacketsb1_1.class);
@@ -180,17 +185,20 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
                     spawnerData.send(Protocolr1_1Tor1_2_1_3.class);
                 }
             } else if (block.getId() == BlockList1_6.CHEST || blockName.equals("Chest")) {
-                final Item[] chestItems = new Item[3 * 9];
+                final Item[] chestItems = new Item[InventoryStorage.CHEST_SLOTS];
                 this.readItemsFromTag(tag, chestItems);
                 tracker.getContainers().put(pos, chestItems);
-                if (pos.equals(tracker.getOpenContainerPos())) {
-                    this.sendWindowItems(wrapper.user(), InventoryStorage.CHEST_WID, chestItems);
+                if (tracker.getOpenContainerPositions().contains(pos)) {
+                    final Item[] openContainerItems = tracker.getOpenContainerItems();
+                    if (openContainerItems != null) {
+                        this.sendWindowItems(wrapper.user(), InventoryStorage.CHEST_WID, openContainerItems);
+                    }
                 }
             } else if (block.getId() == BlockList1_6.FURNACE_IDLE || block.getId() == BlockList1_6.FURNACE_BURNING || blockName.equals("Furnace")) {
-                final Item[] furnaceItems = new Item[3];
+                final Item[] furnaceItems = new Item[InventoryStorage.FURNACE_SLOTS];
                 this.readItemsFromTag(tag, furnaceItems);
                 tracker.getContainers().put(pos, furnaceItems);
-                if (pos.equals(tracker.getOpenContainerPos())) {
+                if (tracker.getOpenContainerPositions().contains(pos)) {
                     this.sendWindowItems(wrapper.user(), InventoryStorage.FURNACE_WID, furnaceItems);
                     this.sendProgressUpdate(wrapper.user(), InventoryStorage.FURNACE_WID, (short) 0, tag.getShort("CookTime")); // cook time
                     this.sendProgressUpdate(wrapper.user(), InventoryStorage.FURNACE_WID, (short) 1, tag.getShort("BurnTime")); // furnace burn time
@@ -256,10 +264,10 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
                 return;
             }
 
-            tracker.setOpenContainerPos(pos);
-            final Item[] containerItems = tracker.getContainers().get(pos);
+            tracker.setOpenContainerPositions(block.getId() == BlockList1_6.CHEST ? this.getChestPositions(wrapper.user(), pos) : Collections.singletonList(pos));
+            final Item[] containerItems = tracker.getOpenContainerItems();
             if (containerItems == null && block.getId() != BlockList1_6.WORKBENCH) {
-                tracker.setOpenContainerPos(null);
+                tracker.setOpenContainerPositions(Collections.emptyList());
                 final PacketWrapper chatMessage = PacketWrapper.create(ClientboundPacketsb1_1.CHAT, wrapper.user());
                 chatMessage.write(Typesb1_7_0_3.STRING, "§cMissing Container"); // message
                 chatMessage.send(Protocola1_2_3_5_1_2_6Tob1_0_1_1_1.class);
@@ -270,10 +278,10 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
             if (block.getId() == BlockList1_6.CHEST) {
                 openWindow.write(Types.UNSIGNED_BYTE, (short) InventoryStorage.CHEST_WID); // window id
                 openWindow.write(Types.UNSIGNED_BYTE, (short) 0); // window type
-                openWindow.write(Typesb1_7_0_3.STRING, "Chest"); // title
-                openWindow.write(Types.UNSIGNED_BYTE, (short) (3 * 9)); // slots
+                openWindow.write(Typesb1_7_0_3.STRING, tracker.getOpenContainerPositions().size() > 1 ? "Large Chest" : "Chest"); // title
+                openWindow.write(Types.UNSIGNED_BYTE, (short) containerItems.length); // slots
                 if (inventoryTracker != null) {
-                    inventoryTracker.onWindowOpen(0, 3 * 9);
+                    inventoryTracker.onWindowOpen(0, containerItems.length);
                 }
             } else if (block.getId() == BlockList1_6.WORKBENCH) {
                 openWindow.write(Types.UNSIGNED_BYTE, (short) InventoryStorage.WORKBENCH_WID); // window id
@@ -317,14 +325,15 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
         });
         this.registerServerbound(ServerboundPacketsb1_1.CONTAINER_CLOSE, null, wrapper -> {
             wrapper.cancel();
-            wrapper.user().get(InventoryStorage.class).setOpenContainerPos(null);
+            wrapper.user().get(InventoryStorage.class).setOpenContainerPositions(Collections.emptyList());
 
             final AlphaInventoryTracker inventoryTracker = wrapper.user().get(AlphaInventoryTracker.class);
             if (inventoryTracker != null) {
                 inventoryTracker.onWindowClose();
             }
         });
-        this.registerServerbound(ServerboundPacketsb1_1.CONTAINER_CLICK, ServerboundPacketsa1_2_6.BLOCK_ENTITY_DATA, wrapper -> {
+        this.registerServerbound(ServerboundPacketsb1_1.CONTAINER_CLICK, null, wrapper -> {
+            wrapper.cancel();
             final InventoryStorage tracker = wrapper.user().get(InventoryStorage.class);
             final AlphaInventoryTracker inventoryTracker = wrapper.user().get(AlphaInventoryTracker.class);
             final byte windowId = wrapper.read(Types.BYTE); // window id
@@ -336,29 +345,38 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
             if (inventoryTracker != null) {
                 inventoryTracker.onWindowClick(windowId, slot, button, action, item);
             }
-            if ((windowId != InventoryStorage.CHEST_WID && windowId != InventoryStorage.FURNACE_WID) || tracker.getOpenContainerPos() == null) {
-                wrapper.cancel();
+            if ((windowId != InventoryStorage.CHEST_WID && windowId != InventoryStorage.FURNACE_WID) || tracker.getOpenContainerPositions().isEmpty()) {
                 return;
             }
 
-            final Item[] containerItems = fixItems(Via.getManager().getProviders().get(AlphaInventoryProvider.class).getContainerItems(wrapper.user()));
-            if (Arrays.equals(tracker.getContainers().get(tracker.getOpenContainerPos()), containerItems)) {
-                wrapper.cancel();
-                return;
+            final Item[] openContainerItems = Via.getManager().getProviders().get(AlphaInventoryProvider.class).getContainerItems(wrapper.user());
+            final int containerSlots = windowId == InventoryStorage.CHEST_WID ? InventoryStorage.CHEST_SLOTS : InventoryStorage.FURNACE_SLOTS;
+            if (openContainerItems == null || openContainerItems.length < containerSlots * tracker.getOpenContainerPositions().size()) {
+                return; // Never write an incomplete inventory back as empty slots
             }
-            tracker.getContainers().put(tracker.getOpenContainerPos(), containerItems);
 
-            final CompoundTag tag = new CompoundTag();
-            tag.putString("id", windowId == InventoryStorage.CHEST_WID ? "Chest" : "Furnace");
-            tag.putInt("x", tracker.getOpenContainerPos().x());
-            tag.putInt("y", tracker.getOpenContainerPos().y());
-            tag.putInt("z", tracker.getOpenContainerPos().z());
-            this.writeItemsToTag(tag, containerItems);
+            int firstSlot = 0;
+            for (BlockPosition pos : tracker.getOpenContainerPositions()) {
+                // The provider may return more slots than the container has (for example the slots of the player inventory)
+                final Item[] containerItems = fixItems(Arrays.copyOfRange(openContainerItems, firstSlot, firstSlot + containerSlots));
+                firstSlot += containerSlots;
+                if (Arrays.equals(tracker.getContainers().get(pos), containerItems)) {
+                    continue;
+                }
+                tracker.getContainers().put(pos, containerItems);
 
-            wrapper.write(Types.INT, tracker.getOpenContainerPos().x());
-            wrapper.write(Types.SHORT, (short) tracker.getOpenContainerPos().y());
-            wrapper.write(Types.INT, tracker.getOpenContainerPos().z());
-            wrapper.write(Types1_7_6.NBT, tag);
+                final CompoundTag tag = new CompoundTag();
+                tag.putString("id", windowId == InventoryStorage.CHEST_WID ? "Chest" : "Furnace");
+                tag.putInt("x", pos.x());
+                tag.putInt("y", pos.y());
+                tag.putInt("z", pos.z());
+                this.writeItemsToTag(tag, containerItems);
+
+                final PacketWrapper blockEntityData = PacketWrapper.create(ServerboundPacketsa1_2_6.BLOCK_ENTITY_DATA, wrapper.user());
+                blockEntityData.write(Types1_7_6.BLOCK_POSITION_SHORT, pos); // position
+                blockEntityData.write(Types1_7_6.NBT, tag); // data
+                blockEntityData.sendToServer(Protocola1_2_3_5_1_2_6Tob1_0_1_1_1.class);
+            }
         });
         this.registerServerbound(ServerboundPacketsb1_1.SIGN_UPDATE, ServerboundPacketsa1_2_6.BLOCK_ENTITY_DATA, wrapper -> {
             final BlockPosition pos = wrapper.passthrough(Types1_7_6.BLOCK_POSITION_SHORT); // position
@@ -375,6 +393,25 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
             wrapper.write(Types1_7_6.NBT, tag); // data
         });
         this.cancelServerbound(ServerboundPacketsb1_1.CONTAINER_ACK);
+    }
+
+    /**
+     * Alpha servers don't know about open containers, so the client is responsible for combining both halves of a double chest.
+     *
+     * @param user The user connection
+     * @param pos  The position of the clicked chest
+     * @return The positions of the chest halves in slot order
+     */
+    private List<BlockPosition> getChestPositions(final UserConnection user, final BlockPosition pos) {
+        final ChunkTracker chunkTracker = user.get(ChunkTracker.class);
+        final InventoryStorage inventoryStorage = user.get(InventoryStorage.class);
+        for (BlockFace face : CHEST_NEIGHBORS) {
+            final BlockPosition neighbor = pos.getRelative(face);
+            if (chunkTracker.getBlockNotNull(neighbor).getId() == BlockList1_6.CHEST && inventoryStorage.getContainers().containsKey(neighbor)) {
+                return face == BlockFace.WEST || face == BlockFace.NORTH ? Arrays.asList(neighbor, pos) : Arrays.asList(pos, neighbor);
+            }
+        }
+        return Collections.singletonList(pos);
     }
 
     private void writeItemsToTag(final CompoundTag tag, final Item[] items) {
