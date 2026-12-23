@@ -38,6 +38,7 @@ public final class LegacyProtocolVersion {
     public static final ProtocolVersion c0_0_19a_06 = registerLegacy(CLASSIC, 5, "c0.0.19a-06");
     public static final ProtocolVersion c0_0_20ac0_27 = registerLegacy(CLASSIC, 6, "c0.0.20a-c0.27");
     public static final ProtocolVersion c0_28toc0_30 = registerLegacy(CLASSIC, 7, "c0.28-c0.30");
+    public static final ProtocolVersion a1_0_13toa1_0_14 = registerLegacy(ALPHA_INITIAL, 12, "a1.0.13-a1.0.14", new SubVersionRange("a1.0", 13, 14));
     public static final ProtocolVersion a1_0_15 = registerLegacy(ALPHA_INITIAL, 13, "a1.0.15");
     public static final ProtocolVersion a1_0_16toa1_0_16_2 = registerLegacy(ALPHA_INITIAL, 14, "a1.0.16-a1.0.16.2", new SubVersionRange("a1.0.16", 0, 2));
     public static final ProtocolVersion a1_0_17toa1_0_17_4 = registerLegacy(ALPHA_LATER, 1, "a1.0.17-a1.0.17.4", new SubVersionRange("a1.0.17", 0, 4));

@@ -9,7 +9,7 @@ If you just want to use ViaLegacy yourself you can check out some projects which
 
 ### Supported Server protocols
 - Classic (c0.0.15 - c0.30 including [CPE](https://wiki.vg/Classic_Protocol_Extension))
-- Alpha (a1.0.15 - a1.2.6)
+- Alpha (a1.0.13 - a1.2.6)
 - Beta (b1.0 - b1.8.1)
 - Release (1.0.0 - 1.7.10)
 

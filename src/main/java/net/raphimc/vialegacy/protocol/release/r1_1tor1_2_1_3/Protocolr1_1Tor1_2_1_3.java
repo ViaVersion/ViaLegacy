@@ -330,7 +330,7 @@ public class Protocolr1_1Tor1_2_1_3 extends StatelessProtocol<ClientboundPackets
                         generatorVersion = MCVersion.vb1_8_1;
                     }
                     seedStorage.setBiomeSource(BiomeSource.of(Dimension.OVERWORLD, generatorVersion, seedStorage.getSeed()));
-                } else if (user.getProtocolInfo().serverProtocolVersion().newerThanOrEqualTo(LegacyProtocolVersion.a1_0_15)) {
+                } else if (user.getProtocolInfo().serverProtocolVersion().newerThanOrEqualTo(LegacyProtocolVersion.a1_0_13toa1_0_14)) {
                     seedStorage.setBiomeSource(new BetaOverworldBiomeSource(seedStorage.getSeed()));
                 } else {
                     seedStorage.setBiomeSource(new PlainsBiomeSource());
