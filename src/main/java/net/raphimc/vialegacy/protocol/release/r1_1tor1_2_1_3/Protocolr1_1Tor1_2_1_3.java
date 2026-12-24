@@ -37,6 +37,7 @@ import net.raphimc.vialegacy.ViaLegacy;
 import net.raphimc.vialegacy.api.LegacyProtocolVersion;
 import net.raphimc.vialegacy.api.protocol.StatelessProtocol;
 import net.raphimc.vialegacy.api.splitter.PreNettySplitter;
+import net.raphimc.vialegacy.api.util.LegacyChatFilter;
 import net.raphimc.vialegacy.protocol.release.r1_1tor1_2_1_3.biome.BetaOverworldBiomeSource;
 import net.raphimc.vialegacy.protocol.release.r1_1tor1_2_1_3.biome.PlainsBiomeSource;
 import net.raphimc.vialegacy.protocol.release.r1_1tor1_2_1_3.model.LegacyNibbleArray;
@@ -283,6 +284,12 @@ public class Protocolr1_1Tor1_2_1_3 extends StatelessProtocol<ClientboundPackets
             @Override
             public void register() {
                 map(Types1_6_4.STRING, Types1_6_4.STRING, s -> s.split(";")[0]); // info
+            }
+        });
+        this.registerServerbound(ServerboundPackets1_2_1.CHAT, new PacketHandlers() {
+            @Override
+            public void register() {
+                map(Types1_6_4.STRING, Types1_6_4.STRING, message -> LegacyChatFilter.filterChat(message, LegacyProtocolVersion.r1_1)); // message
             }
         });
         this.registerServerbound(ServerboundPackets1_2_1.LOGIN, new PacketHandlers() {

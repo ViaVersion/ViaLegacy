@@ -52,6 +52,7 @@ import com.viaversion.viaversion.util.IdAndData;
 import net.raphimc.vialegacy.ViaLegacy;
 import net.raphimc.vialegacy.api.data.ItemList1_6;
 import net.raphimc.vialegacy.api.util.GameProfileUtil;
+import net.raphimc.vialegacy.api.util.LegacyChatFilter;
 import net.raphimc.vialegacy.api.util.PacketUtil;
 import net.raphimc.vialegacy.protocol.release.r1_7_2_5tor1_7_6_10.packet.ClientboundPackets1_7_2;
 import net.raphimc.vialegacy.protocol.release.r1_7_2_5tor1_7_6_10.packet.ServerboundPackets1_7_2;
@@ -1262,6 +1263,15 @@ public class Protocolr1_7_6_10Tor1_8 extends AbstractProtocol<ClientboundPackets
                 map(Types.VAR_INT, Types.INT); // key
             }
         });
+        this.registerServerbound(ServerboundPackets1_8.CHAT, new PacketHandlers() {
+            @Override
+            public void register() {
+                handler(wrapper -> {
+                    final String message = wrapper.read(Types.STRING); // message
+                    wrapper.write(Types.STRING, LegacyChatFilter.filterChat(message, wrapper.user().getProtocolInfo().serverProtocolVersion()));
+                });
+            }
+        });
         this.registerServerbound(ServerboundPackets1_8.INTERACT, new PacketHandlers() {
             @Override
             public void register() {
@@ -1416,11 +1426,8 @@ public class Protocolr1_7_6_10Tor1_8 extends AbstractProtocol<ClientboundPackets
                 handler(wrapper -> {
                     for (int i = 0; i < 4; i++) {
                         final JsonElement component = wrapper.read(Types.COMPONENT); // line
-                        String text = TextComponentSerializer.V1_8.deserialize(component).asUnformattedString();
-                        if (text.length() > 15) {
-                            text = text.substring(0, 15);
-                        }
-                        wrapper.write(Types.STRING, text);
+                        final String text = TextComponentSerializer.V1_8.deserialize(component).asUnformattedString();
+                        wrapper.write(Types.STRING, LegacyChatFilter.filterSignLine(text, wrapper.user().getProtocolInfo().serverProtocolVersion()));
                     }
                 });
             }
