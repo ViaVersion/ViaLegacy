@@ -462,6 +462,14 @@ public class Protocolc0_28_30Toa1_0_15 extends StatelessProtocol<ClientboundPack
             final byte classicBlock = (byte) remapper.reverseMapper().getInt(new IdAndData(item.identifier(), item.data() & 15));
 
             if (!extendedVerification) {
+                // A vanilla server can accept a CPE login without negotiating extensions.
+                // It disconnects clients that try to place these tiles, even as an operator.
+                if (classicBlock == ClassicBlocks.STATIONARY_WATER || classicBlock == ClassicBlocks.STATIONARY_LAVA
+                        || classicBlock == ClassicBlocks.BEDROCK || classicBlock == ClassicBlocks.GRASS) {
+                    wrapper.cancel();
+                    this.sendBlockChange(wrapper.user(), pos, remapper.mapper().get(level.getBlock(pos)));
+                    return;
+                }
                 level.setBlock(pos, classicBlock);
                 this.sendBlockChange(wrapper.user(), pos, remapper.mapper().get(classicBlock));
             }
