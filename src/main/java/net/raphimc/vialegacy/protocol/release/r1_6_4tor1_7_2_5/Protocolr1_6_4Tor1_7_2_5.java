@@ -816,7 +816,7 @@ public class Protocolr1_6_4Tor1_7_2_5 extends StatelessTransitionProtocol<Client
             respawn.write(Types.BYTE, (byte) 0); // force respawn
             respawn.sendToServer(Protocolr1_6_4Tor1_7_2_5.class);
         });
-        this.registerClientboundTransition(ClientboundPackets1_6_4.SERVER_AUTH_DATA, ClientboundLoginPackets.HELLO, new PacketHandlers() {
+        this.registerClientboundTransition(ClientboundPackets1_6_4.SERVER_AUTH_DATA, ClientboundLoginPackets.KEY, new PacketHandlers() {
             @Override
             public void register() {
                 map(Types1_6_4.STRING, Types.STRING); // server hash

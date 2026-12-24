@@ -110,7 +110,7 @@ public class Protocolr1_7_6_10Tor1_8 extends AbstractProtocol<ClientboundPackets
     protected void registerPackets() {
         super.registerPackets();
 
-        this.registerClientbound(State.LOGIN, ClientboundLoginPackets.HELLO, new PacketHandlers() {
+        this.registerClientbound(State.LOGIN, ClientboundLoginPackets.KEY, new PacketHandlers() {
             @Override
             public void register() {
                 map(Types.STRING); // server hash
