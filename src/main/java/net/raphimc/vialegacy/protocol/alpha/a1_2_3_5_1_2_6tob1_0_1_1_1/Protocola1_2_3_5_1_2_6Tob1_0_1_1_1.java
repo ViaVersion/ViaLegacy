@@ -27,6 +27,7 @@ import com.viaversion.viaversion.api.minecraft.item.Item;
 import com.viaversion.viaversion.api.platform.providers.ViaProviders;
 import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
 import com.viaversion.viaversion.api.protocol.remapper.PacketHandlers;
+import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import com.viaversion.viaversion.api.type.Types;
 import com.viaversion.viaversion.util.IdAndData;
 import net.raphimc.vialegacy.ViaLegacy;
@@ -106,6 +107,13 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
 
             wrapper.write(Types.BYTE, (byte) 0); // window id
             wrapper.write(Types1_4_2.NBTLESS_ITEM_ARRAY, copyItems(windowItems)); // items
+
+            if (inventoryTracker != null && wrapper.user().getProtocolInfo().protocolVersion().newerThanOrEqualTo(ProtocolVersion.v1_17_1)) {
+                // ViaVersion sends an empty carried item in 1.17.1+ container contents, so we need to update the cursor item after sending the inventory
+                wrapper.send(Protocola1_2_3_5_1_2_6Tob1_0_1_1_1.class);
+                wrapper.cancel();
+                inventoryTracker.updateCursorItem();
+            }
         });
         this.registerClientbound(ClientboundPacketsa1_2_6.SET_HEALTH, new PacketHandlers() {
             @Override
@@ -412,6 +420,10 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
         final AlphaInventoryTracker inventoryTracker = user.get(AlphaInventoryTracker.class);
         if (inventoryTracker != null) {
             inventoryTracker.setOpenContainerItems(copyItems(items));
+            if (user.getProtocolInfo().protocolVersion().newerThanOrEqualTo(ProtocolVersion.v1_17_1)) {
+                // ViaVersion sends an empty carried item in 1.17.1+ container contents, so we need to update the cursor item after sending the inventory
+                inventoryTracker.updateCursorItem();
+            }
         }
     }
 
