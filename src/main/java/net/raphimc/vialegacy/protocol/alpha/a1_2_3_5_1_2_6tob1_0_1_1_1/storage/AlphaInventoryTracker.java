@@ -429,6 +429,10 @@ public class AlphaInventoryTracker extends StoredObject {
         return this.openContainerItems;
     }
 
+    public Item getHandItem() {
+        return copyItem(this.getMainInventory()[this.inventoryStorage.getSelectedHotbarSlot()]);
+    }
+
     public Item getCursorItem() {
         return this.cursorItem;
     }

@@ -38,7 +38,6 @@ import net.raphimc.vialegacy.protocol.alpha.a1_0_15toa1_0_16_2.packet.Serverboun
 import net.raphimc.vialegacy.protocol.alpha.a1_0_16_2toa1_0_17_1_0_17_4.storage.TimeLockStorage;
 import net.raphimc.vialegacy.protocol.alpha.a1_0_17_1_0_17_4toa1_1_0_1_1_2_1.Protocola1_0_17_1_0_17_4Toa1_1_0_1_1_2_1;
 import net.raphimc.vialegacy.protocol.alpha.a1_1_0_1_1_2_1toa1_2_0_1_2_1_1.packet.ClientboundPacketsa1_1_0;
-import net.raphimc.vialegacy.protocol.alpha.a1_2_3_5_1_2_6tob1_0_1_1_1.provider.AlphaInventoryProvider;
 import net.raphimc.vialegacy.protocol.alpha.a1_2_3_5_1_2_6tob1_0_1_1_1.storage.AlphaInventoryTracker;
 import net.raphimc.vialegacy.protocol.beta.b1_2_0_2tob1_3_0_1.storage.BlockDigStorage;
 import net.raphimc.vialegacy.protocol.beta.b1_5_0_2tob1_6_0_6.Protocolb1_5_0_2Tob1_6_0_6;
@@ -445,7 +444,8 @@ public class Protocolc0_28_30Toa1_0_15 extends StatelessProtocol<ClientboundPack
             BlockPosition pos = wrapper.read(Types1_7_6.BLOCK_POSITION_UBYTE); // position
             final short direction = wrapper.read(Types.UNSIGNED_BYTE); // direction
 
-            final Item item = Via.getManager().getProviders().get(AlphaInventoryProvider.class).getHandItem(wrapper.user());
+            final AlphaInventoryTracker inventoryTracker = wrapper.user().get(AlphaInventoryTracker.class);
+            final Item item = inventoryTracker != null ? inventoryTracker.getHandItem() : null;
             if (item == null || direction == 255) {
                 wrapper.cancel();
                 return;

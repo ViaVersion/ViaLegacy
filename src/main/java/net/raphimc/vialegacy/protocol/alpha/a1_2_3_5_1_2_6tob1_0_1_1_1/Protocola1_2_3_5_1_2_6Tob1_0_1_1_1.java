@@ -38,8 +38,6 @@ import net.raphimc.vialegacy.api.splitter.PreNettySplitter;
 import net.raphimc.vialegacy.protocol.alpha.a1_2_3_5_1_2_6tob1_0_1_1_1.data.AlphaItems;
 import net.raphimc.vialegacy.protocol.alpha.a1_2_3_5_1_2_6tob1_0_1_1_1.packet.ClientboundPacketsa1_2_6;
 import net.raphimc.vialegacy.protocol.alpha.a1_2_3_5_1_2_6tob1_0_1_1_1.packet.ServerboundPacketsa1_2_6;
-import net.raphimc.vialegacy.protocol.alpha.a1_2_3_5_1_2_6tob1_0_1_1_1.provider.AlphaInventoryProvider;
-import net.raphimc.vialegacy.protocol.alpha.a1_2_3_5_1_2_6tob1_0_1_1_1.provider.TrackingAlphaInventoryProvider;
 import net.raphimc.vialegacy.protocol.alpha.a1_2_3_5_1_2_6tob1_0_1_1_1.storage.AlphaInventoryTracker;
 import net.raphimc.vialegacy.protocol.alpha.a1_2_3_5_1_2_6tob1_0_1_1_1.storage.InventoryStorage;
 import net.raphimc.vialegacy.protocol.alpha.a1_2_3_5_1_2_6tob1_0_1_1_1.task.AlphaInventoryUpdateTask;
@@ -83,24 +81,18 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
             switch (type) {
                 case -1 /* maim */ -> {
                     inventoryStorage.setMainInventory(items);
-                    if (inventoryTracker != null) {
-                        inventoryTracker.setMainInventory(copyItems(items));
-                    }
+                    inventoryTracker.setMainInventory(copyItems(items));
                     System.arraycopy(items, 0, windowItems, 36, 9);
                     System.arraycopy(items, 9, windowItems, 9, 36 - 9); // main
                 }
                 case -2 /* crafting */ -> {
                     inventoryStorage.setCraftingInventory(items);
-                    if (inventoryTracker != null) {
-                        inventoryTracker.setCraftingInventory(copyItems(items));
-                    }
+                    inventoryTracker.setCraftingInventory(copyItems(items));
                     System.arraycopy(items, 0, windowItems, 1, 4); // crafting
                 }
                 case -3 /* armor */ -> {
                     inventoryStorage.setArmorInventory(items);
-                    if (inventoryTracker != null) {
-                        inventoryTracker.setArmorInventory(copyItems(items));
-                    }
+                    inventoryTracker.setArmorInventory(copyItems(items));
                     System.arraycopy(reverseArray(items), 0, windowItems, 5, 4); // armor
                 }
             }
@@ -108,7 +100,7 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
             wrapper.write(Types.BYTE, (byte) 0); // window id
             wrapper.write(Types1_4_2.NBTLESS_ITEM_ARRAY, copyItems(windowItems)); // items
 
-            if (inventoryTracker != null && wrapper.user().getProtocolInfo().protocolVersion().newerThanOrEqualTo(ProtocolVersion.v1_17_1)) {
+            if (wrapper.user().getProtocolInfo().protocolVersion().newerThanOrEqualTo(ProtocolVersion.v1_17_1)) {
                 // ViaVersion sends an empty carried item in 1.17.1+ container contents, so we need to update the cursor item after sending the inventory
                 wrapper.send(Protocola1_2_3_5_1_2_6Tob1_0_1_1_1.class);
                 wrapper.cancel();
@@ -125,9 +117,7 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
             wrapper.user().get(InventoryStorage.class).resetPlayerInventory();
 
             final AlphaInventoryTracker inventoryTracker = wrapper.user().get(AlphaInventoryTracker.class);
-            if (inventoryTracker != null) {
-                inventoryTracker.onRespawn();
-            }
+            inventoryTracker.onRespawn();
         });
         this.registerClientbound(ClientboundPacketsa1_2_6.SET_CARRIED_ITEM, ClientboundPacketsb1_1.SET_EQUIPPED_ITEM, new PacketHandlers() {
             @Override
@@ -145,7 +135,7 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
         this.registerClientbound(ClientboundPacketsa1_2_6.ADD_TO_INVENTORY, null, wrapper -> {
             wrapper.cancel();
             final Item item = wrapper.read(Types1_3_1.NBTLESS_ITEM); // item
-            Via.getManager().getProviders().get(AlphaInventoryProvider.class).addToInventory(wrapper.user(), item);
+            wrapper.user().get(AlphaInventoryTracker.class).addItem(item);
         });
         this.registerClientbound(ClientboundPacketsa1_2_6.PRE_CHUNK, new PacketHandlers() {
             @Override
@@ -220,15 +210,13 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
                     if (status == 4) {
                         wrapper.cancel();
 
-                        final Item selectedItem = fixItem(Via.getManager().getProviders().get(AlphaInventoryProvider.class).getHandItem(wrapper.user()));
+                        final AlphaInventoryTracker inventoryTracker = wrapper.user().get(AlphaInventoryTracker.class);
+                        final Item selectedItem = fixItem(inventoryTracker.getHandItem());
                         if (selectedItem == null) {
                             return;
                         }
 
-                        final AlphaInventoryTracker inventoryTracker = wrapper.user().get(AlphaInventoryTracker.class);
-                        if (inventoryTracker != null) {
-                            inventoryTracker.onHandItemDrop();
-                        }
+                        inventoryTracker.onHandItemDrop();
 
                         selectedItem.setAmount(1);
                         dropItem(wrapper.user(), selectedItem, false);
@@ -243,17 +231,15 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
             final short direction = wrapper.read(Types.UNSIGNED_BYTE); // direction
             Item item = fixItem(wrapper.read(Typesb1_1.NBTLESS_ITEM)); // item
 
-            if (item == null && inventoryTracker != null) {
-                item = Via.getManager().getProviders().get(AlphaInventoryProvider.class).getHandItem(wrapper.user());
+            if (item == null) {
+                item = inventoryTracker.getHandItem();
             }
 
             wrapper.write(Types.SHORT, item == null ? (short) -1 : (short) item.identifier()); // item id
             wrapper.write(Types1_7_6.BLOCK_POSITION_UBYTE, pos);
             wrapper.write(Types.UNSIGNED_BYTE, direction);
 
-            if (inventoryTracker != null) {
-                inventoryTracker.onBlockPlace(pos, direction);
-            }
+            inventoryTracker.onBlockPlace(pos, direction);
 
             if (direction == 255) {
                 return;
@@ -280,25 +266,19 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
                 openWindow.write(Types.UNSIGNED_BYTE, (short) 0); // window type
                 openWindow.write(Typesb1_7_0_3.STRING, "Chest"); // title
                 openWindow.write(Types.UNSIGNED_BYTE, (short) (3 * 9)); // slots
-                if (inventoryTracker != null) {
-                    inventoryTracker.onWindowOpen(0, 3 * 9);
-                }
+                inventoryTracker.onWindowOpen(0, 3 * 9);
             } else if (block.getId() == BlockList1_6.WORKBENCH) {
                 openWindow.write(Types.UNSIGNED_BYTE, (short) InventoryStorage.WORKBENCH_WID); // window id
                 openWindow.write(Types.UNSIGNED_BYTE, (short) 1); // window type
                 openWindow.write(Typesb1_7_0_3.STRING, "Crafting Table"); // title
                 openWindow.write(Types.UNSIGNED_BYTE, (short) 9); // slots
-                if (inventoryTracker != null) {
-                    inventoryTracker.onWindowOpen(1, 10);
-                }
+                inventoryTracker.onWindowOpen(1, 10);
             } else { // furnace
                 openWindow.write(Types.UNSIGNED_BYTE, (short) InventoryStorage.FURNACE_WID); // window id
                 openWindow.write(Types.UNSIGNED_BYTE, (short) 2); // window type
                 openWindow.write(Typesb1_7_0_3.STRING, "Furnace"); // title
                 openWindow.write(Types.UNSIGNED_BYTE, (short) 3); // slots
-                if (inventoryTracker != null) {
-                    inventoryTracker.onWindowOpen(2, 3);
-                }
+                inventoryTracker.onWindowOpen(2, 3);
             }
             openWindow.send(Protocola1_2_3_5_1_2_6Tob1_0_1_1_1.class);
 
@@ -313,7 +293,7 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
                 slot = 0;
             }
             inventoryStorage.setSelectedHotbarSlot(slot);
-            final Item selectedItem = fixItem(Via.getManager().getProviders().get(AlphaInventoryProvider.class).getHandItem(wrapper.user()));
+            final Item selectedItem = fixItem(wrapper.user().get(AlphaInventoryTracker.class).getHandItem());
             if (Objects.equals(selectedItem, inventoryStorage.getHandItem())) {
                 wrapper.cancel();
                 return;
@@ -328,9 +308,7 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
             wrapper.user().get(InventoryStorage.class).setOpenContainerPos(null);
 
             final AlphaInventoryTracker inventoryTracker = wrapper.user().get(AlphaInventoryTracker.class);
-            if (inventoryTracker != null) {
-                inventoryTracker.onWindowClose();
-            }
+            inventoryTracker.onWindowClose();
         });
         this.registerServerbound(ServerboundPacketsb1_1.CONTAINER_CLICK, ServerboundPacketsa1_2_6.BLOCK_ENTITY_DATA, wrapper -> {
             final InventoryStorage tracker = wrapper.user().get(InventoryStorage.class);
@@ -341,15 +319,13 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
             final short action = wrapper.read(Types.SHORT); // action
             final Item item = fixItem(wrapper.read(Typesb1_1.NBTLESS_ITEM)); // item
 
-            if (inventoryTracker != null) {
-                inventoryTracker.onWindowClick(windowId, slot, button, action, item);
-            }
+            inventoryTracker.onWindowClick(windowId, slot, button, action, item);
             if ((windowId != InventoryStorage.CHEST_WID && windowId != InventoryStorage.FURNACE_WID) || tracker.getOpenContainerPos() == null) {
                 wrapper.cancel();
                 return;
             }
 
-            final Item[] containerItems = fixItems(Via.getManager().getProviders().get(AlphaInventoryProvider.class).getContainerItems(wrapper.user()));
+            final Item[] containerItems = fixItems(copyItems(inventoryTracker.getOpenContainerItems()));
             if (Arrays.equals(tracker.getContainers().get(tracker.getOpenContainerPos()), containerItems)) {
                 wrapper.cancel();
                 return;
@@ -418,12 +394,10 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
         windowItems.send(Protocola1_2_3_5_1_2_6Tob1_0_1_1_1.class);
 
         final AlphaInventoryTracker inventoryTracker = user.get(AlphaInventoryTracker.class);
-        if (inventoryTracker != null) {
-            inventoryTracker.setOpenContainerItems(copyItems(items));
-            if (user.getProtocolInfo().protocolVersion().newerThanOrEqualTo(ProtocolVersion.v1_17_1)) {
-                // ViaVersion sends an empty carried item in 1.17.1+ container contents, so we need to update the cursor item after sending the inventory
-                inventoryTracker.updateCursorItem();
-            }
+        inventoryTracker.setOpenContainerItems(copyItems(items));
+        if (user.getProtocolInfo().protocolVersion().newerThanOrEqualTo(ProtocolVersion.v1_17_1)) {
+            // ViaVersion sends an empty carried item in 1.17.1+ container contents, so we need to update the cursor item after sending the inventory
+            inventoryTracker.updateCursorItem();
         }
     }
 
@@ -530,8 +504,6 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
 
     @Override
     public void register(final ViaProviders providers) {
-        providers.register(AlphaInventoryProvider.class, new TrackingAlphaInventoryProvider());
-
         Via.getPlatform().runRepeatingSync(new AlphaInventoryUpdateTask(), 20L);
     }
 
@@ -540,9 +512,7 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
         userConnection.put(new PreNettySplitter(Protocola1_2_3_5_1_2_6Tob1_0_1_1_1.class, ClientboundPacketsa1_2_6::getPacket));
 
         userConnection.put(new InventoryStorage());
-        if (Via.getManager().getProviders().get(AlphaInventoryProvider.class).usesInventoryTracker()) {
-            userConnection.put(new AlphaInventoryTracker(userConnection));
-        }
+        userConnection.put(new AlphaInventoryTracker(userConnection));
     }
 
 }

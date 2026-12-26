@@ -101,11 +101,6 @@ This is required as <= 1.2.5 servers do not enable encryption at all and authent
 The implementation of this provider requires the implementer to be able to send a joinServer request to the mojang servers using the supplied server hash.  
 The default implementation of this provider simply throws an Exception indicating that online mode is not supported by this implementation.
 
-#### AlphaInventoryProvider
-The alpha inventory provider is used to get/set the inventory contents of the player if the server version is <= Alpha 1.2.6.
-This is required as <= Alpha 1.2.6 servers handle the inventory fully clientside and the client is expected to send the whole inventory contents to the server when it changes anything.  
-The default implementation of this provider uses an inventory tracking system which tracks the inventory contents of the player.
-
 #### ClassicWorldHeightProvider
 The classic world height provider is used to get the maximum world height the client is able to handle.
 Classic server worlds can be up to 1024 blocks high, but <= 1.16.5 client can't handle worlds higher than 256 blocks.

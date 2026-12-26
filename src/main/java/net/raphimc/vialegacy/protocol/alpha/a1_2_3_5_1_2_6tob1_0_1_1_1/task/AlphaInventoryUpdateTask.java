@@ -25,7 +25,7 @@ import com.viaversion.viaversion.api.type.Types;
 import net.raphimc.vialegacy.ViaLegacy;
 import net.raphimc.vialegacy.protocol.alpha.a1_2_3_5_1_2_6tob1_0_1_1_1.Protocola1_2_3_5_1_2_6Tob1_0_1_1_1;
 import net.raphimc.vialegacy.protocol.alpha.a1_2_3_5_1_2_6tob1_0_1_1_1.packet.ServerboundPacketsa1_2_6;
-import net.raphimc.vialegacy.protocol.alpha.a1_2_3_5_1_2_6tob1_0_1_1_1.provider.AlphaInventoryProvider;
+import net.raphimc.vialegacy.protocol.alpha.a1_2_3_5_1_2_6tob1_0_1_1_1.storage.AlphaInventoryTracker;
 import net.raphimc.vialegacy.protocol.alpha.a1_2_3_5_1_2_6tob1_0_1_1_1.storage.InventoryStorage;
 import net.raphimc.vialegacy.protocol.beta.b1_1_2tob1_2_0_2.packet.ServerboundPacketsb1_1;
 import net.raphimc.vialegacy.protocol.release.r1_4_2tor1_4_4_5.types.Types1_4_2;
@@ -42,7 +42,8 @@ public class AlphaInventoryUpdateTask implements Runnable {
     public void run() {
         for (UserConnection info : Via.getManager().getConnectionManager().getConnections()) {
             final InventoryStorage inventoryStorage = info.get(InventoryStorage.class);
-            if (inventoryStorage == null) {
+            final AlphaInventoryTracker inventoryTracker = info.get(AlphaInventoryTracker.class);
+            if (inventoryTracker == null) {
                 continue;
             }
 
@@ -52,10 +53,10 @@ public class AlphaInventoryUpdateTask implements Runnable {
                 }
 
                 try {
-                    final Item[] mainInventory = fixItems(Via.getManager().getProviders().get(AlphaInventoryProvider.class).getMainInventoryItems(info));
-                    final Item[] craftingInventory = fixItems(Via.getManager().getProviders().get(AlphaInventoryProvider.class).getCraftingInventoryItems(info));
-                    final Item[] armorInventory = fixItems(Via.getManager().getProviders().get(AlphaInventoryProvider.class).getArmorInventoryItems(info));
-                    final Item handItem = fixItem(Via.getManager().getProviders().get(AlphaInventoryProvider.class).getHandItem(info));
+                    final Item[] mainInventory = fixItems(copyItems(inventoryTracker.getMainInventory()));
+                    final Item[] craftingInventory = fixItems(copyItems(inventoryTracker.getCraftingInventory()));
+                    final Item[] armorInventory = fixItems(copyItems(inventoryTracker.getArmorInventory()));
+                    final Item handItem = fixItem(inventoryTracker.getHandItem());
 
                     if (!Objects.equals(handItem, inventoryStorage.getHandItem())) {
                         final PacketWrapper heldItemChange = PacketWrapper.create(ServerboundPacketsb1_1.SET_CARRIED_ITEM, info);
