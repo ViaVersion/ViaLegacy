@@ -49,10 +49,7 @@ public class Protocolr1_6_1Tor1_6_2 extends StatelessProtocol<ClientboundPackets
             final byte[] brandBytes = "legacy".getBytes(StandardCharsets.UTF_8);
             brand.write(Types.SHORT, (short) brandBytes.length); // length
             brand.write(Types.REMAINING_BYTES, brandBytes); // data
-
-            wrapper.send(Protocolr1_6_1Tor1_6_2.class);
-            brand.send(Protocolr1_6_1Tor1_6_2.class);
-            wrapper.cancel();
+            brand.sendAfter(wrapper, Protocolr1_6_1Tor1_6_2.class);
         });
         this.registerClientbound(ClientboundPackets1_6_1.UPDATE_ATTRIBUTES, new PacketHandlers() {
             @Override

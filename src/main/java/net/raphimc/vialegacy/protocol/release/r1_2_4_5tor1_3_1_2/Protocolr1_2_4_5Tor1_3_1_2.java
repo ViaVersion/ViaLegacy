@@ -769,10 +769,7 @@ public class Protocolr1_2_4_5Tor1_3_1_2 extends StatelessProtocol<ClientboundPac
                         final PacketWrapper attachEntity = PacketWrapper.create(ClientboundPackets1_3_1.SET_ENTITY_LINK, wrapper.user());
                         attachEntity.write(Types.INT, entityId); // riding entity id
                         attachEntity.write(Types.INT, nearbyEntity.getEntityId()); // vehicle entity id
-
-                        wrapper.send(Protocolr1_2_4_5Tor1_3_1_2.class);
-                        attachEntity.send(Protocolr1_2_4_5Tor1_3_1_2.class);
-                        wrapper.cancel();
+                        attachEntity.sendAfter(wrapper, Protocolr1_2_4_5Tor1_3_1_2.class);
                     }
                 } else if ((entityData.<Byte>value() & 4) == 0 && entity.isRiding()) { // entity unmount
                     entity.setRiding(false);

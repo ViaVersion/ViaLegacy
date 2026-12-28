@@ -351,10 +351,7 @@ public class Protocolr1_1Tor1_2_1_3 extends StatelessProtocol<ClientboundPackets
         final PacketWrapper entityHeadLook = PacketWrapper.create(ClientboundPackets1_2_1.ROTATE_HEAD, wrapper.user());
         entityHeadLook.write(Types.INT, entityId); // entity id
         entityHeadLook.write(Types.BYTE, headYaw); // head yaw
-
-        wrapper.send(Protocolr1_1Tor1_2_1_3.class);
-        entityHeadLook.send(Protocolr1_1Tor1_2_1_3.class);
-        wrapper.cancel();
+        entityHeadLook.sendAfter(wrapper, Protocolr1_1Tor1_2_1_3.class);
     }
 
     @Override

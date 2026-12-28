@@ -102,9 +102,7 @@ public class Protocola1_2_3_5_1_2_6Tob1_0_1_1_1 extends StatelessProtocol<Client
 
             if (wrapper.user().getProtocolInfo().protocolVersion().newerThanOrEqualTo(ProtocolVersion.v1_17_1)) {
                 // ViaVersion sends an empty carried item in 1.17.1+ container contents, so we need to update the cursor item after sending the inventory
-                wrapper.send(Protocola1_2_3_5_1_2_6Tob1_0_1_1_1.class);
-                wrapper.cancel();
-                inventoryTracker.updateCursorItem();
+                inventoryTracker.updateCursorItemAfter(wrapper);
             }
         });
         this.registerClientbound(ClientboundPacketsa1_2_6.SET_HEALTH, new PacketHandlers() {

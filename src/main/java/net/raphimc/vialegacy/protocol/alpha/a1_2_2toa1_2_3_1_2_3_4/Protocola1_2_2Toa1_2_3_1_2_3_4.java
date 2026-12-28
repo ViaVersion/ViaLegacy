@@ -39,10 +39,7 @@ public class Protocola1_2_2Toa1_2_3_1_2_3_4 extends StatelessProtocol<Clientboun
         this.registerClientbound(ClientboundPacketsa1_2_2.LOGIN, wrapper -> {
             final PacketWrapper updateHealth = PacketWrapper.create(ClientboundPacketsa1_2_3.SET_HEALTH, wrapper.user());
             updateHealth.write(Types.BYTE, (byte) 20); // health
-
-            wrapper.send(Protocola1_2_2Toa1_2_3_1_2_3_4.class);
-            updateHealth.send(Protocola1_2_2Toa1_2_3_1_2_3_4.class);
-            wrapper.cancel();
+            updateHealth.sendAfter(wrapper, Protocola1_2_2Toa1_2_3_1_2_3_4.class);
         });
 
         this.registerServerbound(ServerboundPacketsa1_2_6.INTERACT, new PacketHandlers() {

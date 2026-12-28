@@ -78,10 +78,7 @@ public class Protocolc0_30cpeToc0_28_30 extends StatelessProtocol<ClientboundPac
                 final byte[] brandBytes = protocolMetadataStorage.getServerSoftwareName().getBytes(StandardCharsets.UTF_8);
                 brand.write(Types.SHORT, (short) brandBytes.length); // length
                 brand.write(Types.REMAINING_BYTES, brandBytes); // data
-
-                wrapper.send(Protocolc0_30cpeToc0_28_30.class);
-                brand.send(Protocolr1_6_1Tor1_6_2.class);
-                wrapper.cancel();
+                brand.sendAfter(wrapper, Protocolr1_6_1Tor1_6_2.class);
             }
         });
         this.registerClientbound(ClientboundPacketsc0_30cpe.EXTENSION_PROTOCOL_INFO, null, wrapper -> {

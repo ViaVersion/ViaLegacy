@@ -81,14 +81,14 @@ public class Protocolb1_7_0_3Tob1_8_0_1 extends StatelessProtocol<ClientboundPac
                     playerListEntry.write(Types1_6_4.STRING, wrapper.user().getProtocolInfo().getUsername()); // name
                     playerListEntry.write(Types.BOOLEAN, true); // online
                     playerListEntry.write(Types.SHORT, (short) 0); // ping
+                    playerListEntry.sendAfter(wrapper, Protocolb1_7_0_3Tob1_8_0_1.class);
 
-                    final PacketWrapper updateHealth = PacketWrapper.create(ClientboundPacketsb1_7.SET_HEALTH, wrapper.user());
+                    wrapper.user().get(PlayerHealthTracker.class).setHealth((short) 20);
+                    final PacketWrapper updateHealth = PacketWrapper.create(ClientboundPacketsb1_8.SET_HEALTH, wrapper.user());
                     updateHealth.write(Types.SHORT, (short) 20); // health
-
-                    wrapper.send(Protocolb1_7_0_3Tob1_8_0_1.class);
-                    wrapper.cancel();
-                    playerListEntry.send(Protocolb1_7_0_3Tob1_8_0_1.class);
-                    updateHealth.send(Protocolb1_7_0_3Tob1_8_0_1.class, false);
+                    updateHealth.write(Types.SHORT, (short) (ViaLegacy.getConfig().enableB1_7_3Sprinting() ? 20 : 6)); // food
+                    updateHealth.write(Types.FLOAT, 0F); // saturation
+                    updateHealth.sendAfter(wrapper, Protocolb1_7_0_3Tob1_8_0_1.class);
                 });
             }
         });
@@ -102,7 +102,6 @@ public class Protocolb1_7_0_3Tob1_8_0_1 extends StatelessProtocol<ClientboundPac
                 handler(wrapper -> {
                     if (ViaLegacy.getConfig().enableB1_7_3Sprinting()) {
                         wrapper.set(Types.SHORT, 1, (short) 20); // food
-                        wrapper.set(Types.FLOAT, 0, 0F); // saturation
                     }
                 });
             }

@@ -90,13 +90,10 @@ public class Protocolr1_3_1_2Tor1_4_2 extends StatelessProtocol<ClientboundPacke
                 map(Types.BYTE); // world height
                 map(Types.BYTE); // max players
                 handler(wrapper -> {
-                    wrapper.send(Protocolr1_3_1_2Tor1_4_2.class);
-                    wrapper.cancel();
-
                     final PacketWrapper setEntityData = PacketWrapper.create(ClientboundPackets1_4_2.SET_ENTITY_DATA, wrapper.user());
                     setEntityData.write(Types.INT, wrapper.get(Types.INT, 0)); // entity id
                     setEntityData.write(Types1_4_2.ENTITY_DATA_LIST, Lists.newArrayList(new EntityData(EntityDataIndex1_7_6.HUMAN_SKIN_FLAGS.getOldIndex(), EntityDataTypes1_4_2.BYTE, (byte) 0))); // entity data
-                    setEntityData.send(Protocolr1_3_1_2Tor1_4_2.class);
+                    setEntityData.sendAfter(wrapper, Protocolr1_3_1_2Tor1_4_2.class);
                 });
             }
         });
@@ -337,10 +334,7 @@ public class Protocolr1_3_1_2Tor1_4_2 extends StatelessProtocol<ClientboundPacke
         handItem.write(Types.INT, entityId); // entity id
         handItem.write(Types.SHORT, (short) 0); // slot
         handItem.write(Types1_7_6.ITEM, item); // item
-
-        wrapper.send(Protocolr1_3_1_2Tor1_4_2.class);
-        handItem.send(Protocolr1_3_1_2Tor1_4_2.class);
-        wrapper.cancel();
+        handItem.sendAfter(wrapper, Protocolr1_3_1_2Tor1_4_2.class);
     }
 
     @Override

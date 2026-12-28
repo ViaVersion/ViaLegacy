@@ -305,10 +305,7 @@ public class Protocolr1_5_2Tor1_6_1 extends StatelessProtocol<ClientboundPackets
                     entityProperties.write(Types.INT, 1); // count
                     entityProperties.write(Types1_6_4.STRING, "generic.movementSpeed"); // id
                     entityProperties.write(Types.DOUBLE, (double) walkSpeed); // value
-
-                    wrapper.send(Protocolr1_5_2Tor1_6_1.class);
-                    entityProperties.send(Protocolr1_5_2Tor1_6_1.class);
-                    wrapper.cancel();
+                    entityProperties.sendAfter(wrapper, Protocolr1_5_2Tor1_6_1.class);
                 });
             }
         });
@@ -405,10 +402,7 @@ public class Protocolr1_5_2Tor1_6_1 extends StatelessProtocol<ClientboundPackets
                     attributes.write(Types.INT, 1); // count
                     attributes.write(Types1_6_4.STRING, "generic.maxHealth"); // id
                     attributes.write(Types.DOUBLE, 20.0D); // value
-
-                    wrapper.send(Protocolr1_5_2Tor1_6_1.class);
-                    attributes.send(Protocolr1_5_2Tor1_6_1.class);
-                    wrapper.cancel();
+                    attributes.sendAfter(wrapper, Protocolr1_5_2Tor1_6_1.class);
                 }
                 break;
             }

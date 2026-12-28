@@ -74,10 +74,7 @@ public class Protocolr1_4_4_5Tor1_4_6_7 extends StatelessProtocol<ClientboundPac
             final PacketWrapper setEntityData = PacketWrapper.create(ClientboundPackets1_4_6.SET_ENTITY_DATA, wrapper.user());
             setEntityData.write(Types.INT, entityId); // entity id
             setEntityData.write(Types1_6_4.ENTITY_DATA_LIST, Lists.newArrayList(new EntityData(EntityDataIndex1_7_6.ITEM_ITEM.getOldIndex(), EntityDataTypes1_6_4.ITEM, item))); // entity data
-
-            wrapper.send(Protocolr1_4_4_5Tor1_4_6_7.class);
-            setEntityData.send(Protocolr1_4_4_5Tor1_4_6_7.class);
-            wrapper.cancel();
+            setEntityData.sendAfter(wrapper, Protocolr1_4_4_5Tor1_4_6_7.class);
         });
         this.registerClientbound(ClientboundPackets1_4_4.ADD_ENTITY, new PacketHandlers() {
             @Override

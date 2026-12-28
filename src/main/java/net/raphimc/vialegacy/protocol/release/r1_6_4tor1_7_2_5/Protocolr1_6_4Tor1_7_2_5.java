@@ -187,12 +187,7 @@ public class Protocolr1_6_4Tor1_7_2_5 extends StatelessTransitionProtocol<Client
             setVelocityToZero.write(Types.SHORT, (short) 0); // velocity x
             setVelocityToZero.write(Types.SHORT, (short) 0); // velocity y
             setVelocityToZero.write(Types.SHORT, (short) 0); // velocity z
-
-            if (!wrapper.isCancelled()) {
-                wrapper.send(Protocolr1_6_4Tor1_7_2_5.class);
-            }
-            setVelocityToZero.send(Protocolr1_6_4Tor1_7_2_5.class);
-            wrapper.cancel();
+            setVelocityToZero.sendAfter(wrapper, Protocolr1_6_4Tor1_7_2_5.class);
         });
         this.registerClientbound(ClientboundPackets1_6_4.MOVE_PLAYER_POS, ClientboundPackets1_7_2.PLAYER_POSITION, wrapper -> {
             final PlayerInfoStorage playerInfoStorage = wrapper.user().get(PlayerInfoStorage.class);
@@ -240,12 +235,7 @@ public class Protocolr1_6_4Tor1_7_2_5 extends StatelessTransitionProtocol<Client
             setVelocityToZero.write(Types.SHORT, (short) 0); // velocity x
             setVelocityToZero.write(Types.SHORT, (short) 0); // velocity y
             setVelocityToZero.write(Types.SHORT, (short) 0); // velocity z
-
-            if (!wrapper.isCancelled()) {
-                wrapper.send(Protocolr1_6_4Tor1_7_2_5.class);
-            }
-            setVelocityToZero.send(Protocolr1_6_4Tor1_7_2_5.class);
-            wrapper.cancel();
+            setVelocityToZero.sendAfter(wrapper, Protocolr1_6_4Tor1_7_2_5.class);
         });
         this.registerClientbound(ClientboundPackets1_6_4.PLAYER_POSITION, new PacketHandlers() {
             @Override
@@ -592,18 +582,12 @@ public class Protocolr1_6_4Tor1_7_2_5 extends StatelessTransitionProtocol<Client
                         final PacketWrapper startRain = PacketWrapper.create(ClientboundPackets1_7_2.GAME_EVENT, wrapper.user());
                         startRain.write(Types.UNSIGNED_BYTE, (short) 7);
                         startRain.write(Types.FLOAT, 1.0f);
-
-                        wrapper.send(Protocolr1_6_4Tor1_7_2_5.class);
-                        startRain.send(Protocolr1_6_4Tor1_7_2_5.class);
-                        wrapper.cancel();
+                        startRain.sendAfter(wrapper, Protocolr1_6_4Tor1_7_2_5.class);
                     } else if (gameState == 2) {
                         final PacketWrapper stopRain = PacketWrapper.create(ClientboundPackets1_7_2.GAME_EVENT, wrapper.user());
                         stopRain.write(Types.UNSIGNED_BYTE, (short) 7);
                         stopRain.write(Types.FLOAT, 0.0f);
-
-                        wrapper.send(Protocolr1_6_4Tor1_7_2_5.class);
-                        stopRain.send(Protocolr1_6_4Tor1_7_2_5.class);
-                        wrapper.cancel();
+                        stopRain.sendAfter(wrapper, Protocolr1_6_4Tor1_7_2_5.class);
                     }
                 });
             }

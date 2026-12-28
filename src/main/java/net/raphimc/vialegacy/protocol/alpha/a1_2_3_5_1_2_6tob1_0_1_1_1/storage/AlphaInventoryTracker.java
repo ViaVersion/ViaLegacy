@@ -445,12 +445,20 @@ public class AlphaInventoryTracker extends StoredObject {
         this.updateInventorySlot((byte) -1, (short) 0, this.cursorItem);
     }
 
+    public void updateCursorItemAfter(final PacketWrapper wrapper) {
+        this.createInventorySlotPacket((byte) -1, (short) 0, this.cursorItem).sendAfter(wrapper, Protocola1_2_3_5_1_2_6Tob1_0_1_1_1.class);
+    }
+
     private void updateInventorySlot(final byte windowId, final short slot, final Item item) {
+        this.createInventorySlotPacket(windowId, slot, item).send(Protocola1_2_3_5_1_2_6Tob1_0_1_1_1.class);
+    }
+
+    private PacketWrapper createInventorySlotPacket(final byte windowId, final short slot, final Item item) {
         final PacketWrapper setSlot = PacketWrapper.create(ClientboundPacketsb1_1.CONTAINER_SET_SLOT, this.user());
         setSlot.write(Types.BYTE, windowId); // window id
         setSlot.write(Types.SHORT, slot); // slot
         setSlot.write(Typesb1_1.NBTLESS_ITEM, copyItem(item)); // item
-        setSlot.send(Protocola1_2_3_5_1_2_6Tob1_0_1_1_1.class);
+        return setSlot;
     }
 
     private void updatePlayerInventory() {

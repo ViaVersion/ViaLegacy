@@ -62,10 +62,7 @@ public class Protocolc0_0_15a_1Toc0_0_16a_02 extends StatelessProtocol<Clientbou
                     entityRotation.write(Types.BYTE, entityId); // entity id
                     entityRotation.write(Types.BYTE, yaw); // yaw
                     entityRotation.write(Types.BYTE, pitch); // pitch
-
-                    wrapper.send(Protocolc0_0_15a_1Toc0_0_16a_02.class);
-                    entityRotation.send(Protocolc0_0_15a_1Toc0_0_16a_02.class);
-                    wrapper.cancel();
+                    entityRotation.sendAfter(wrapper, Protocolc0_0_15a_1Toc0_0_16a_02.class);
                 });
             }
         });

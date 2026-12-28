@@ -158,9 +158,6 @@ public class Protocolr1_7_6_10Tor1_8 extends AbstractProtocol<ClientboundPackets
                     tracker.setPlayerId(entityId);
                     wrapper.user().storables(Protocolr1_7_6_10Tor1_8.class).clientWorld().setEnvironment(dimensionId);
 
-                    wrapper.send(Protocolr1_7_6_10Tor1_8.class);
-                    wrapper.cancel();
-
                     final PacketWrapper setBorder = PacketWrapper.create(ClientboundPackets1_8.SET_BORDER, wrapper.user());
                     setBorder.write(Types.VAR_INT, 3); // action (INITIALIZE)
                     setBorder.write(Types.DOUBLE, 0D); // center x
@@ -171,7 +168,7 @@ public class Protocolr1_7_6_10Tor1_8 extends AbstractProtocol<ClientboundPackets
                     setBorder.write(Types.VAR_INT, 60_000_000); // new absolute max size
                     setBorder.write(Types.VAR_INT, 0); // warning blocks
                     setBorder.write(Types.VAR_INT, 0); // warning time
-                    setBorder.send(Protocolr1_7_6_10Tor1_8.class);
+                    setBorder.sendAfter(wrapper, Protocolr1_7_6_10Tor1_8.class);
                 });
             }
         });
@@ -224,9 +221,6 @@ public class Protocolr1_7_6_10Tor1_8 extends AbstractProtocol<ClientboundPackets
                     final TablistStorage tablistStorage = wrapper.user().get(TablistStorage.class);
                     tablistStorage.sendTempEntry(new TabListEntry(protocolInfo.getUsername(), protocolInfo.getUuid())); // load own skin
 
-                    wrapper.send(Protocolr1_7_6_10Tor1_8.class);
-                    wrapper.cancel();
-
                     final PacketWrapper setBorder = PacketWrapper.create(ClientboundPackets1_8.SET_BORDER, wrapper.user());
                     setBorder.write(Types.VAR_INT, 3); // action (INITIALIZE)
                     setBorder.write(Types.DOUBLE, 0D); // center x
@@ -237,7 +231,7 @@ public class Protocolr1_7_6_10Tor1_8 extends AbstractProtocol<ClientboundPackets
                     setBorder.write(Types.VAR_INT, 60_000_000); // new absolute max size
                     setBorder.write(Types.VAR_INT, 0); // warning blocks
                     setBorder.write(Types.VAR_INT, 0); // warning time
-                    setBorder.send(Protocolr1_7_6_10Tor1_8.class);
+                    setBorder.sendAfter(wrapper, Protocolr1_7_6_10Tor1_8.class);
 
                     // 1.7 doesn't keep entity data after respawn, but 1.8 does
                     final List<EntityData> defaultEntityData = new ArrayList<>();
@@ -252,7 +246,7 @@ public class Protocolr1_7_6_10Tor1_8 extends AbstractProtocol<ClientboundPackets
                     final PacketWrapper setEntityData = PacketWrapper.create(ClientboundPackets1_8.SET_ENTITY_DATA, wrapper.user());
                     setEntityData.write(Types.VAR_INT, entityTracker.getPlayerId()); // entity id
                     setEntityData.write(Types.ENTITY_DATA_LIST1_8, defaultEntityData); // entity data
-                    setEntityData.send(Protocolr1_7_6_10Tor1_8.class);
+                    setEntityData.sendAfter(wrapper, Protocolr1_7_6_10Tor1_8.class);
                 });
             }
         });
