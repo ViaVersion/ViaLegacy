@@ -31,3 +31,6 @@ classic-chunk-range: 10
 #
 # Enable fly on regular (non CPE) classic servers
 enable-classic-fly: false
+#
+# Support classic worlds up to 1024 blocks high on 1.17+ clients
+extended-classic-world-height: true

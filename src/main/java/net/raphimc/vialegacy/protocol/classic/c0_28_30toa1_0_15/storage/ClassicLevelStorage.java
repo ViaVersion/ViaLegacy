@@ -19,7 +19,6 @@
  */
 package net.raphimc.vialegacy.protocol.classic.c0_28_30toa1_0_15.storage;
 
-import com.viaversion.viaversion.api.Via;
 import com.viaversion.viaversion.api.connection.StoredObject;
 import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.api.minecraft.BlockPosition;
@@ -36,7 +35,7 @@ import net.raphimc.vialegacy.api.util.ChunkCoordSpiral;
 import net.raphimc.vialegacy.protocol.alpha.a1_0_15toa1_0_16_2.packet.ClientboundPacketsa1_0_15;
 import net.raphimc.vialegacy.protocol.classic.c0_28_30toa1_0_15.Protocolc0_28_30Toa1_0_15;
 import net.raphimc.vialegacy.protocol.classic.c0_28_30toa1_0_15.model.ClassicLevel;
-import net.raphimc.vialegacy.protocol.classic.c0_28_30toa1_0_15.provider.ClassicWorldHeightProvider;
+import net.raphimc.vialegacy.protocol.classic.c0_28_30toa1_0_15.util.ExtendedWorldHeight;
 import net.raphimc.vialegacy.protocol.release.r1_1tor1_2_1_3.model.LegacyNibbleArray;
 import net.raphimc.vialegacy.protocol.release.r1_1tor1_2_1_3.types.Types1_1;
 
@@ -90,8 +89,6 @@ public class ClassicLevelStorage extends StoredObject {
             throw new IllegalStateException("Failed to load level", e);
         }
 
-        final short maxChunkSectionCount = Via.getManager().getProviders().get(ClassicWorldHeightProvider.class).getMaxChunkSectionCount(this.user());
-
         this.chunkCountX = sizeX >> 4;
         if (sizeX % 16 != 0) {
             this.chunkCountX++;
@@ -100,9 +97,7 @@ public class ClassicLevelStorage extends StoredObject {
         if (sizeY % 16 != 0) {
             this.sectionCountY++;
         }
-        if (this.sectionCountY > maxChunkSectionCount) {
-            this.sectionCountY = maxChunkSectionCount;
-        }
+        this.sectionCountY = Math.min(this.sectionCountY, ExtendedWorldHeight.getMaxChunkSectionCount(this.user()));
         this.chunkCountZ = sizeZ >> 4;
         if (sizeZ % 16 != 0) {
             this.chunkCountZ++;

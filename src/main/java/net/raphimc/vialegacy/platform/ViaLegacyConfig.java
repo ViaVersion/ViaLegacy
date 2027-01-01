@@ -43,4 +43,6 @@ public interface ViaLegacyConfig extends Config {
 
     boolean enableClassicFly();
 
+    boolean extendedClassicWorldHeight();
+
 }

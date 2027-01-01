@@ -39,6 +39,7 @@ public class ViaLegacyConfig extends Config implements net.raphimc.vialegacy.pla
     private String b1_7_3Motd;
     private int classicChunkRange;
     private boolean enableClassicFly;
+    private boolean extendedClassicWorldHeight;
 
     public ViaLegacyConfig(final File configFile, final Logger logger) {
         super(configFile, logger);
@@ -61,6 +62,7 @@ public class ViaLegacyConfig extends Config implements net.raphimc.vialegacy.pla
         this.b1_7_3Motd = this.getString("b1_7_3-motd", "The server seems to be running!\nWait 5 seconds between each connection");
         this.classicChunkRange = this.getInt("classic-chunk-range", 10);
         this.enableClassicFly = this.getBoolean("enable-classic-fly", false);
+        this.extendedClassicWorldHeight = this.getBoolean("extended-classic-world-height", true);
     }
 
     @Override
@@ -121,6 +123,11 @@ public class ViaLegacyConfig extends Config implements net.raphimc.vialegacy.pla
     @Override
     public boolean enableClassicFly() {
         return this.enableClassicFly;
+    }
+
+    @Override
+    public boolean extendedClassicWorldHeight() {
+        return this.extendedClassicWorldHeight;
     }
 
 }

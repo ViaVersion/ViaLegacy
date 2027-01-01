@@ -53,7 +53,6 @@ import net.raphimc.vialegacy.protocol.classic.c0_28_30toa1_0_15.packet.Clientbou
 import net.raphimc.vialegacy.protocol.classic.c0_28_30toa1_0_15.packet.ServerboundPacketsc0_28;
 import net.raphimc.vialegacy.protocol.classic.c0_28_30toa1_0_15.provider.ClassicCustomCommandProvider;
 import net.raphimc.vialegacy.protocol.classic.c0_28_30toa1_0_15.provider.ClassicMpPassProvider;
-import net.raphimc.vialegacy.protocol.classic.c0_28_30toa1_0_15.provider.ClassicWorldHeightProvider;
 import net.raphimc.vialegacy.protocol.classic.c0_28_30toa1_0_15.storage.ClassicBlockRemapper;
 import net.raphimc.vialegacy.protocol.classic.c0_28_30toa1_0_15.storage.ClassicLevelStorage;
 import net.raphimc.vialegacy.protocol.classic.c0_28_30toa1_0_15.storage.ClassicOpLevelStorage;
@@ -158,7 +157,6 @@ public class Protocolc0_28_30Toa1_0_15 extends StatelessProtocol<ClientboundPack
 
             final ClassicProgressStorage classicProgressStorage = wrapper.user().get(ClassicProgressStorage.class);
             final ClassicLevelStorage levelStorage = wrapper.user().get(ClassicLevelStorage.class);
-            final short maxChunkSectionCount = Via.getManager().getProviders().get(ClassicWorldHeightProvider.class).getMaxChunkSectionCount(wrapper.user());
 
             classicProgressStorage.setUpperBound(2);
             classicProgressStorage.setProgress(0);
@@ -180,13 +178,9 @@ public class Protocolc0_28_30Toa1_0_15 extends StatelessProtocol<ClientboundPack
                 setBorder.send(Protocolr1_7_6_10Tor1_8.class);
             }
 
-            this.sendChatMessage(wrapper.user(), "§aWorld dimensions: §6" + sizeX + "§ax§6" + sizeY + "§ax§6" + sizeZ);
-            if (sizeY > (maxChunkSectionCount << 4)) {
-                this.sendChatMessage(wrapper.user(), "§cThis server has a world higher than " + (maxChunkSectionCount << 4) + " blocks! Expect world errors");
-            }
-
             classicProgressStorage.setProgress(1);
             classicProgressStorage.setStatus("Finishing level... §7Waiting for server");
+            this.sendChatMessage(wrapper.user(), "§aWorld dimensions: §6" + sizeX + "§ax§6" + sizeY + "§ax§6" + sizeZ);
         });
         this.registerClientbound(ClientboundPacketsc0_28.BLOCK_UPDATE, new PacketHandlers() {
             @Override
@@ -495,7 +489,6 @@ public class Protocolc0_28_30Toa1_0_15 extends StatelessProtocol<ClientboundPack
 
     @Override
     public void register(final ViaProviders providers) {
-        providers.register(ClassicWorldHeightProvider.class, new ClassicWorldHeightProvider());
         providers.register(ClassicMpPassProvider.class, new ClassicMpPassProvider());
         providers.register(ClassicCustomCommandProvider.class, new ClassicCustomCommandProvider());
 
